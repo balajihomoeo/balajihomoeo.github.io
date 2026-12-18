@@ -269,5 +269,19 @@ $('day').onchange = showSerials;
   walk();
 })();
 </script>
+<script>
+['aDate', 'vDate'].forEach(id => {
+  const d = $(id);
+  const t = document.createElement('input');
+  t.type = 'text'; t.inputMode = 'numeric'; t.maxLength = 10; t.placeholder = 'DD/MM/YYYY';
+  d.style.display = 'none';
+  d.parentNode.insertBefore(t, d);
+  t.oninput = () => {
+    const n = t.value.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, '').slice(0, 8);
+    t.value = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
+    d.value = n.length === 8 ? n.slice(4) + '-' + n.slice(2, 4) + '-' + n.slice(0, 2) : '';
+  };
+});
+</script>
 </body>
 </html>
