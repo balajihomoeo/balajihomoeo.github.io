@@ -94,15 +94,16 @@ function showDays() {
   $('dName').textContent = doc ? 'ডাঃ ' + doc.name : '';
   $('dImg').style.display = doc && doc.photo ? 'block' : 'none';
   if (doc && doc.photo) $('dImg').src = doc.photo;
-  const list = পাসওয়ার্ড পরিবর্তন=Change password|নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)=New password (min 6 characters)|পাসওয়ার্ড বদলান=Change password|পাসওয়ার্ড বদলেছে=Password changed|নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন=New password must be at least 6 characters| data.days.filter(x => x.doc === $('doc').value);
+  const list = data.days.filter(x => x.doc === $('doc').value);
   $('day').innerHTML = list.map(x => `<option value="${x.date}" ${x.left ? '' : 'disabled'}>${nice(x.date)} (${x.left ? 'খালি ' + x.left : 'পূর্ণ'})</option>`).join('')
     || '<option value="">এখন কোনো দিন খোলা নেই</option>';
-     showSerials();
+  showSerials();
 }
 $('doc').onchange = showDays;
 
 function doBook() {
   if (!$('day').value || !$('serial').value) return alert('দিন ও নাম্বার বেছে নিন');
+  if (!/^\d{10}$/.test($('phone').value)) return alert('সঠিক ফোন নাম্বার দিন');
   $('bookBtn').disabled = true;
   run('book', [$('doc').value, $('day').value, $('serial').value, $('name').value, $('phone').value], r => {
     $('result').classList.remove('hide');
