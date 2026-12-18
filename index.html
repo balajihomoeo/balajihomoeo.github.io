@@ -6,17 +6,35 @@
 <title>BALAJI HOMOEO PANDORA</title>
 <base target="_top">
 <style>
-  body{font-family:sans-serif;margin:0;background:#eef6f3;color:#17332b}
-  header{background:#1f6f54;color:#fff;text-align:center;padding:16px}
-  header h2{margin:0;font-size:20px}
-  .card{background:#fff;margin:12px auto;max-width:440px;padding:16px;border-radius:12px}
-  input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px;border:1px solid #bcd;border-radius:8px}
-  button{background:#1f6f54;color:#fff;border:0;font-weight:bold}
-  button:disabled{opacity:.5}
-  .red{background:#b3261e}
-  .big{font-size:48px;font-weight:bold;text-align:center}
-  .row{border-bottom:1px solid #ddd;padding:8px 0}
-  .hide{display:none}
+:root{--g:#1f6f54;--g2:#2e9e78;--bg:#eef6f3;--ink:#17332b}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Noto Sans Bengali',sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;text-align:center;padding:22px 16px 30px;border-radius:0 0 28px 28px;box-shadow:0 6px 18px rgba(31,111,84,.25)}
+header h2{margin:0 0 4px;font-size:21px;letter-spacing:.5px}
+header #info{font-size:13px;opacity:.9;margin-bottom:8px}
+.card{background:#fff;margin:14px auto;max-width:440px;padding:18px;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.07);width:calc(100% - 28px)}
+.card:has(#admin){max-width:680px}
+h3{margin:4px 0 10px;font-size:17px}
+input,select,button{width:100%;padding:13px;margin:6px 0;font-size:16px;border:1.5px solid #d3e3dc;border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px rgba(46,158,120,.18)}
+button{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:0;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5}
+button.red{background:linear-gradient(135deg,#b3261e,#d64540)}
+label{display:block;font-size:13px;color:#5b756b;margin-top:6px}
+.big{font-size:56px;font-weight:800;text-align:center;color:var(--g)}
+.hide{display:none!important}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.tabs button{width:auto;flex:1;white-space:nowrap;padding:10px 12px;font-size:14px;margin:0;background:#e8f1ed;color:var(--g)}
+.tabs button.on{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff}
+.stats{display:flex;gap:8px;margin:10px 0}
+.stat{flex:1;text-align:center;background:#f2f9f6;border-radius:14px;padding:12px 4px;font-size:12px;color:#5b756b}
+.stat b{display:block;font-size:26px;color:var(--g)}
+.row{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;background:#f8fbfa;border-radius:14px}
+.row small{display:block;color:#6b8279}
+.badge{min-width:38px;height:38px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.row .call{margin-left:auto;text-decoration:none;color:var(--g);font-weight:700;white-space:nowrap}
+.muted{color:#6b8279;text-align:center}
 </style>
 </head>
 <body>
@@ -39,35 +57,51 @@
   <button onclick="$('admin').classList.toggle('hide')">অ্যাডমিন</button>
   <div id="admin" class="hide">
     <input id="pass" type="password" placeholder="পাসওয়ার্ড">
-    <h3>সল্ট যোগ করুন</h3>
     <select id="aDoc"></select>
-    <input id="aDate" type="date">
-    <label>চেম্বার শুরুর সময়<input id="aStart" type="time"></label>
-    <input id="aTotal" type="number" placeholder="মোট কত জন (যেমন 20)">
-    <button onclick="doSlot()">সল্ট যোগ করুন</button>
-    <h3>রোগীর তালিকা</h3>
-    <input id="vDate" type="date">
-    <button onclick="doList()">তালিকা দেখুন</button>
-    <button class="red" onclick="doClose()">এই দিন চেম্বার বন্ধ</button>
-    <h3>সিরিয়াল লক (উপরের তারিখে)</h3>
-    <input id="lNums" placeholder="সিরিয়াল (যেমন 3,4,7)">
-    <input id="lName" placeholder="নাম (না দিলেও চলবে)">
-    <input id="lPhone" type="tel" placeholder="ফোন (না দিলেও চলবে)">
-    <button onclick="doLock()">লক করুন</button>
-    <button onclick="doUnlock()">লক খুলুন</button>
-    <h3>কয়েক দিন বন্ধ</h3>
-    <label>থেকে<input id="cFrom" type="date"></label>
-    <label>পর্যন্ত<input id="cTo" type="date"></label>
-    <input id="cText" placeholder="নোটিশ লিখুন">
-    <button class="red" onclick="doRange()">বন্ধ করুন</button>
-    <button onclick="doOpen()">বন্ধ বাতিল</button>
-    <h3>পাসওয়ার্ড পরিবর্তন</h3>
-    <input id="newPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
-    <button onclick="doPass()">পাসওয়ার্ড বদলান</button>
-    <div id="list"></div>
+    <label>তারিখ<input id="vDate" type="date"></label>
+    <div class="tabs">
+      <button class="on" data-t="1" onclick="tab('1')">📋 রোগী</button>
+      <button data-t="2" onclick="tab('2')">➕ সল্ট</button>
+      <button data-t="3" onclick="tab('3')">🔒 লক</button>
+      <button data-t="4" onclick="tab('4')">🚫 বন্ধ</button>
+      <button data-t="5" onclick="tab('5')">⚙️ সেটিংস</button>
+    </div>
+    <div class="pane" id="t1">
+      <button onclick="doList()">তালিকা দেখুন</button>
+      <div class="stats" id="stats"></div>
+      <div id="list"></div>
+    </div>
+    <div class="pane hide" id="t2">
+      <h3>সল্ট যোগ করুন</h3>
+      <label>তারিখ<input id="aDate" type="date"></label>
+      <label>চেম্বার শুরুর সময়<input id="aStart" type="time"></label>
+      <input id="aTotal" type="number" placeholder="মোট কত জন (যেমন 20)">
+      <button onclick="doSlot()">সল্ট যোগ করুন</button>
+    </div>
+    <div class="pane hide" id="t3">
+      <h3>সিরিয়াল লক (উপরের তারিখে)</h3>
+      <input id="lNums" placeholder="সিরিয়াল (যেমন 3,4,7)">
+      <input id="lName" placeholder="নাম (না দিলেও চলবে)">
+      <input id="lPhone" type="tel" placeholder="ফোন (না দিলেও চলবে)">
+      <button onclick="doLock()">লক করুন</button>
+      <button onclick="doUnlock()">লক খুলুন</button>
+    </div>
+    <div class="pane hide" id="t4">
+      <button class="red" onclick="doClose()">এই দিন চেম্বার বন্ধ</button>
+      <h3>কয়েক দিন বন্ধ</h3>
+      <label>থেকে<input id="cFrom" type="date"></label>
+      <label>পর্যন্ত<input id="cTo" type="date"></label>
+      <input id="cText" placeholder="নোটিশ লিখুন">
+      <button class="red" onclick="doRange()">বন্ধ করুন</button>
+      <button onclick="doOpen()">বন্ধ বাতিল</button>
+    </div>
+    <div class="pane hide" id="t5">
+      <h3>পাসওয়ার্ড পরিবর্তন</h3>
+      <input id="newPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <button onclick="doPass()">পাসওয়ার্ড বদলান</button>
+    </div>
   </div>
 </div>
-
 <script>
 const $ = id => document.getElementById(id);
 let data = { doctors: [], days: [] };
@@ -119,8 +153,14 @@ function doSlot() {
     () => { alert('সল্ট যোগ হয়েছে'); load(); });
 }
 function showList(rows) {
-  $('list').innerHTML = `<p>মোট: ${rows.length}</p>` + rows.map(r =>
-    `<div class="row"><b>${r.serial}.</b> ${esc(r.name)} (${esc(r.time)})<br><a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a></div>`).join('');
+  const locked = rows.filter(r => r.locked).length;
+  const d = data.days.find(x => x.doc === $('aDoc').value && x.date === $('vDate').value);
+  $('stats').innerHTML = `<div class="stat"><b>${rows.length - locked}</b>নাম লিখেছেন</div><div class="stat"><b>${locked}</b>লক করা</div><div class="stat"><b>${d ? d.left : 0}</b>ফাঁকা</div>`;
+  $('list').innerHTML = rows.map(r => `<div class="row"><span class="badge">${r.serial}</span><div><b>${esc(r.name)}</b><small>${esc(r.time)}</small></div>${r.phone ? `<a class="call" href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>` : ''}</div>`).join('') || '<p class="muted">কোনো রোগী নেই</p>';
+}
+function tab(n) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('hide', p.id !== 't' + n));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === n));
 }
 function doList() {
   run('getBookings', [$('pass').value, $('aDoc').value, $('vDate').value], showList);
@@ -197,7 +237,7 @@ $('day').onchange = showSerials;
   document.querySelector('header').appendChild(btn);
   if (!en) return;
 
-  const list = `নাম লেখান=Book a Serial|রোগীর নাম=Patient name|ফোন নাম্বার=Phone number|নাম লিখুন=Book Now|অ্যাডমিন=Admin|পাসওয়ার্ড পরিবর্তন=Change password|নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)=New password (min 6 characters)|পাসওয়ার্ড বদলান=Change password|পাসওয়ার্ড বদলেছে=Password changed|নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন=New password must be at least 6 characters|পাসওয়ার্ড=Password|সল্ট যোগ করুন=Add slots|চেম্বার শুরুর সময়=Chamber start time|মোট কত জন (যেমন 20)=Total patients (e.g. 20)|রোগীর তালিকা=Patient list|তালিকা দেখুন=Show list|এই দিন চেম্বার বন্ধ=Chamber closed this day|সিরিয়াল লক (উপরের তারিখে)=Lock serials (date above)|সিরিয়াল (যেমন 3,4,7)=Serials (e.g. 3,4,7)|নাম (না দিলেও চলবে)=Name (optional)|ফোন (না দিলেও চলবে)=Phone (optional)|লক করুন=Lock|লক খুলুন=Unlock|কয়েক দিন বন্ধ=Close several days|নোটিশ লিখুন=Write a notice|বন্ধ করুন=Close|বন্ধ বাতিল হয়েছে=Closure cancelled|বন্ধ বাতিল=Cancel closure|এখন কোনো দিন খোলা নেই=No days open now|(খালি =(Free |(পূর্ণ)=(Full)|নাম্বার বেছে নিন=Choose a number| নম্বর ফাঁকা নেই= is not free| নম্বর - = no. - |, আপনার নাম লেখা হয়েছে=, your booking is done|তারিখ: =Date: |আসার সময়: =Arrival time: |স্ক্রিনশট তুলে রাখুন।=Please take a screenshot.|মোট: =Total: |লক করা=Locked|ডাঃ =Dr. | পর্যন্ত চেম্বার বন্ধ।=: chamber closed.| থেকে = to |দিন ও নাম্বার বেছে নিন=Choose a day and number|সল্ট যোগ হয়েছে=Slots added|এই দিনগুলো বন্ধ করবেন?=Close these days?|এই দিন বন্ধ করবেন?=Close this day?|দিনটি বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।=Day closed. Please call the patients listed.|বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।=Closed. Please call the patients listed.|লক হয়েছে=Locked|লক খোলা হয়েছে=Unlocked|সংযোগে সমস্যা, আবার চেষ্টা করুন=Connection problem, try again|পাসওয়ার্ড ভুল=Wrong password|সঠিক ফোন নাম্বার দিন=Enter a valid 10-digit phone number|এই তারিখ পার হয়ে গেছে=This date has passed|এই নাম্বারটি আর ফাঁকা নেই=This number is no longer free|সব ঘর ঠিকভাবে পূরণ করুন=Fill all fields correctly|এই দিনের সল্ট আগেই দেওয়া আছে=Slots already exist for this day|তারিখ ও সিরিয়াল দিন=Enter date and serials|তারিখ ঠিকভাবে দিন=Enter correct dates|ভুল অনুরোধ=Invalid request`;
+  const list = `📋 রোগী=📋 Patients|➕ সল্ট=➕ Slots|🔒 লক=🔒 Lock|🚫 বন্ধ=🚫 Closure|⚙️ সেটিংস=⚙️ Settings|নাম লিখেছেন=Booked|ফাঁকা=Free|কোনো রোগী নেই=No patients|তারিখ=Date|নাম লেখান=Book a Serial|রোগীর নাম=Patient name|ফোন নাম্বার=Phone number|নাম লিখুন=Book Now|অ্যাডমিন=Admin|পাসওয়ার্ড পরিবর্তন=Change password|নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)=New password (min 6 characters)|পাসওয়ার্ড বদলান=Change password|পাসওয়ার্ড বদলেছে=Password changed|নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন=New password must be at least 6 characters|পাসওয়ার্ড=Password|সল্ট যোগ করুন=Add slots|চেম্বার শুরুর সময়=Chamber start time|মোট কত জন (যেমন 20)=Total patients (e.g. 20)|রোগীর তালিকা=Patient list|তালিকা দেখুন=Show list|এই দিন চেম্বার বন্ধ=Chamber closed this day|সিরিয়াল লক (উপরের তারিখে)=Lock serials (date above)|সিরিয়াল (যেমন 3,4,7)=Serials (e.g. 3,4,7)|নাম (না দিলেও চলবে)=Name (optional)|ফোন (না দিলেও চলবে)=Phone (optional)|লক করুন=Lock|লক খুলুন=Unlock|কয়েক দিন বন্ধ=Close several days|নোটিশ লিখুন=Write a notice|বন্ধ করুন=Close|বন্ধ বাতিল হয়েছে=Closure cancelled|বন্ধ বাতিল=Cancel closure|এখন কোনো দিন খোলা নেই=No days open now|(খালি =(Free |(পূর্ণ)=(Full)|নাম্বার বেছে নিন=Choose a number| নম্বর ফাঁকা নেই= is not free| নম্বর - = no. - |, আপনার নাম লেখা হয়েছে=, your booking is done|তারিখ: =Date: |আসার সময়: =Arrival time: |স্ক্রিনশট তুলে রাখুন।=Please take a screenshot.|মোট: =Total: |লক করা=Locked|ডাঃ =Dr. | পর্যন্ত চেম্বার বন্ধ।=: chamber closed.| থেকে = to |দিন ও নাম্বার বেছে নিন=Choose a day and number|সল্ট যোগ হয়েছে=Slots added|এই দিনগুলো বন্ধ করবেন?=Close these days?|এই দিন বন্ধ করবেন?=Close this day?|দিনটি বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।=Day closed. Please call the patients listed.|বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।=Closed. Please call the patients listed.|লক হয়েছে=Locked|লক খোলা হয়েছে=Unlocked|সংযোগে সমস্যা, আবার চেষ্টা করুন=Connection problem, try again|পাসওয়ার্ড ভুল=Wrong password|সঠিক ফোন নাম্বার দিন=Enter a valid 10-digit phone number|এই তারিখ পার হয়ে গেছে=This date has passed|এই নাম্বারটি আর ফাঁকা নেই=This number is no longer free|সব ঘর ঠিকভাবে পূরণ করুন=Fill all fields correctly|এই দিনের সল্ট আগেই দেওয়া আছে=Slots already exist for this day|তারিখ ও সিরিয়াল দিন=Enter date and serials|তারিখ ঠিকভাবে দিন=Enter correct dates|ভুল অনুরোধ=Invalid request`;
   const pairs = list.normalize().split('|').map(p => p.split('=')).sort((a, b) => b[0].length - a[0].length);
   const exact = { 'থেকে': 'From', 'পর্যন্ত': 'To' };
   const times = { 'সকাল': 'Morning', 'দুপুর': 'Noon', 'বিকাল': 'Afternoon', 'সন্ধ্যা': 'Evening', 'রাত': 'Night' };
