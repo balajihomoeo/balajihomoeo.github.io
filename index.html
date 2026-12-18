@@ -29,7 +29,7 @@
   <select id="day"></select>
   <select id="serial"></select>
   <input id="name" placeholder="রোগীর নাম">
-  <input id="phone" type="tel" placeholder="ফোন নাম্বার">
+  <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="ফোন নাম্বার" oninput="this.value=this.value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').slice(0,10)">
   <button id="bookBtn" onclick="doBook()">নাম লিখুন</button>
 </div>
 
@@ -61,6 +61,9 @@
     <input id="cText" placeholder="নোটিশ লিখুন">
     <button class="red" onclick="doRange()">বন্ধ করুন</button>
     <button onclick="doOpen()">বন্ধ বাতিল</button>
+    <h3>পাসওয়ার্ড পরিবর্তন</h3>
+    <input id="newPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+    <button onclick="doPass()">পাসওয়ার্ড বদলান</button>
     <div id="list"></div>
   </div>
 </div>
@@ -91,7 +94,7 @@ function showDays() {
   $('dName').textContent = doc ? 'ডাঃ ' + doc.name : '';
   $('dImg').style.display = doc && doc.photo ? 'block' : 'none';
   if (doc && doc.photo) $('dImg').src = doc.photo;
-  const list = data.days.filter(x => x.doc === $('doc').value);
+  const list = পাসওয়ার্ড পরিবর্তন=Change password|নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)=New password (min 6 characters)|পাসওয়ার্ড বদলান=Change password|পাসওয়ার্ড বদলেছে=Password changed|নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন=New password must be at least 6 characters| data.days.filter(x => x.doc === $('doc').value);
   $('day').innerHTML = list.map(x => `<option value="${x.date}" ${x.left ? '' : 'disabled'}>${nice(x.date)} (${x.left ? 'খালি ' + x.left : 'পূর্ণ'})</option>`).join('')
     || '<option value="">এখন কোনো দিন খোলা নেই</option>';
      showSerials();
@@ -154,6 +157,13 @@ function doRange() {
 }
 function doOpen() {
   run('openRange', [$('pass').value, $('aDoc').value], () => { load(); loadNotices(); alert('বন্ধ বাতিল হয়েছে'); });
+}
+function doPass() {
+  run('changePassword', [$('pass').value, $('newPass').value], () => {
+    $('pass').value = $('newPass').value;
+    $('newPass').value = '';
+    alert('পাসওয়ার্ড বদলেছে');
+  });
 }
 setTimeout(loadNotices, 1500);
 function showSerials() {
