@@ -21,6 +21,7 @@
 </head>
 <body>
 <header><h2>BALAJI HOMOEO PANDORA</h2><div id="info"></div></header>
+<div class="card" style="display:flex;gap:12px;align-items:center"><img id="dImg" style="width:84px;height:84px;border-radius:50%;object-fit:cover;display:none"><div id="dName" style="font-weight:bold"></div></div>
 <div class="card hide" id="notice"></div>
 <div class="card">
   <h3>নাম লেখান</h3>
@@ -87,6 +88,9 @@ function load() {
 function showDays() {
   const doc = data.doctors.find(x => x.id === $('doc').value);
   $('info').textContent = doc ? doc.address : '';
+  $('dName').textContent = doc ? 'ডাঃ ' + doc.name : '';
+  $('dImg').style.display = doc && doc.photo ? 'block' : 'none';
+  if (doc && doc.photo) $('dImg').src = doc.photo;
   const list = data.days.filter(x => x.doc === $('doc').value);
   $('day').innerHTML = list.map(x => `<option value="${x.date}" ${x.left ? '' : 'disabled'}>${nice(x.date)} (${x.left ? 'খালি ' + x.left : 'পূর্ণ'})</option>`).join('')
     || '<option value="">এখন কোনো দিন খোলা নেই</option>';
