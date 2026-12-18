@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BALAJI HOMOEO PANDORA</title>
+<base target="_top">
+<style>
+  body{font-family:sans-serif;margin:0;background:#eef6f3;color:#17332b}
+  header{background:#1f6f54;color:#fff;text-align:center;padding:16px}
+  header h2{margin:0;font-size:20px}
+  .card{background:#fff;margin:12px auto;max-width:440px;padding:16px;border-radius:12px}
+  input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px;border:1px solid #bcd;border-radius:8px}
+  button{background:#1f6f54;color:#fff;border:0;font-weight:bold}
+  button:disabled{opacity:.5}
+  .red{background:#b3261e}
+  .big{font-size:48px;font-weight:bold;text-align:center}
+  .row{border-bottom:1px solid #ddd;padding:8px 0}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header><h2>BALAJI HOMOEO PANDORA</h2><div id="info"></div></header>
+<div class="card" style="display:flex;gap:12px;align-items:center"><img id="dImg" style="width:84px;height:84px;border-radius:50%;object-fit:cover;display:none"><div id="dName" style="font-weight:bold"></div></div>
+<div class="card hide" id="notice"></div>
+<div class="card">
+  <h3>নাম লেখান</h3>
+  <select id="doc"></select>
+  <select id="day"></select>
+  <select id="serial"></select>
+  <input id="name" placeholder="রোগীর নাম">
+  <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="ফোন নাম্বার" oninput="this.value=this.value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').slice(0,10)">
+  <button id="bookBtn" onclick="doBook()">নাম লিখুন</button>
+</div>
+
+<div class="card hide" id="result"></div>
+
+<div class="card">
+  <button onclick="$('admin').classList.toggle('hide')">অ্যাডমিন</button>
+  <div id="admin" class="hide">
+    <input id="pass" type="password" placeholder="পাসওয়ার্ড">
+    <h3>সল্ট যোগ করুন</h3>
+    <select id="aDoc"></select>
+    <input id="aDate" type="date">
+    <label>চেম্বার শুরুর সময়<input id="aStart" type="time"></label>
+    <input id="aTotal" type="number" placeholder="মোট কত জন (যেমন 20)">
+    <button onclick="doSlot()">সল্ট যোগ করুন</button>
+    <h3>রোগীর তালিকা</h3>
+    <input id="vDate" type="date">
+    <button onclick="doList()">তালিকা দেখুন</button>
+    <button class="red" onclick="doClose()">এই দিন চেম্বার বন্ধ</button>
+    <h3>সিরিয়াল লক (উপরের তারিখে)</h3>
+    <input id="lNums" placeholder="সিরিয়াল (যেমন 3,4,7)">
+    <input id="lName" placeholder="নাম (না দিলেও চলবে)">
+    <input id="lPhone" type="tel" placeholder="ফোন (না দিলেও চলবে)">
+    <button onclick="doLock()">লক করুন</button>
+    <button onclick="doUnlock()">লক খুলুন</button>
+    <h3>কয়েক দিন বন্ধ</h3>
+    <label>থেকে<input id="cFrom" type="date"></label>
+    <label>পর্যন্ত<input id="cTo" type="date"></label>
+    <input id="cText" placeholder="নোটিশ লিখুন">
+    <button class="red" onclick="doRange()">বন্ধ করুন</button>
+    <button onclick="doOpen()">বন্ধ বাতিল</button>
+    <h3>পাসওয়ার্ড পরিবর্তন</h3>
+    <input id="newPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+    <button onclick="doPass()">পাসওয়ার্ড বদলান</button>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let data = { doctors: [], days: [] };
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const nice = d => new Date(d + 'T00:00:00').toLocaleDateString('bn-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+const API = 'https://script.google.com/macros/s/AKfycbxcEn2CP_GQJJl8pzZ9M-0CHVTOn5TJEBGXFBwIoK7sJyoPWsbOiENPS5zoAVzBZsuu/exec';
+const run = (fn, args, ok, done) => fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn, args }) })
+  .then(r => r.json())
+  .then(j => { if (done) done(); if (j.error) alert(j.error); else ok(j.result); })
+  .catch(() => { if (done) done(); alert('সংযোগে সমস্যা, আবার চেষ্টা করুন'); });
+function load() {
+  run('getData', [], d => {
+    data = d;
+    const old = $('doc').value;
+    const opts = d.doctors.map(x => `<option value="${esc(x.id)}">ডাঃ ${esc(x.name)}</option>`).join('');
+    $('doc').innerHTML = $('aDoc').innerHTML = opts;
+    if (old) $('doc').value = $('aDoc').value = old;
+    showDays();
+  });
+}
+function showDays() {
+  const doc = data.doctors.find(x => x.id === $('doc').value);
+  $('info').textContent = doc ? doc.address : '';
+  $('dName').textContent = doc ? 'ডাঃ ' + doc.name : '';
+  $('dImg').style.display = doc && doc.photo ? 'block' : 'none';
+  if (doc && doc.photo) $('dImg').src = doc.photo;
+  const list = data.days.filter(x => x.doc === $('doc').value);
+  $('day').innerHTML = list.map(x => `<option value="${x.date}" ${x.left ? '' : 'disabled'}>${nice(x.date)} (${x.left ? 'খালি ' + x.left : 'পূর্ণ'})</option>`).join('')
+    || '<option value="">এখন কোনো দিন খোলা নেই</option>';
+  showSerials();
+}
+$('doc').onchange = showDays;
+
+function doBook() {
+  if (!$('day').value || !$('serial').value) return alert('দিন ও নাম্বার বেছে নিন');
+  if (!/^\d{10}$/.test($('phone').value)) return alert('সঠিক ফোন নাম্বার দিন');
+  $('bookBtn').disabled = true;
+  run('book', [$('doc').value, $('day').value, $('serial').value, $('name').value, $('phone').value], r => {
+    $('result').classList.remove('hide');
+    $('result').innerHTML = `<p>✅ ${esc(r.name)}, আপনার নাম লেখা হয়েছে</p><div class="big">${r.serial}</div>
+      <p>তারিখ: ${nice(r.date)}<br>আসার সময়: ${esc(r.time)}</p><p>স্ক্রিনশট তুলে রাখুন।</p>`;
+    $('name').value = '';
+    $('result').scrollIntoView();
+    load();
+  }, () => $('bookBtn').disabled = false);
+}
+function doSlot() {
+  run('addSlot', [$('pass').value, $('aDoc').value, $('aDate').value, $('aStart').value, $('aTotal').value],
+    () => { alert('সল্ট যোগ হয়েছে'); load(); });
+}
+function showList(rows) {
+  $('list').innerHTML = `<p>মোট: ${rows.length}</p>` + rows.map(r =>
+    `<div class="row"><b>${r.serial}.</b> ${esc(r.name)} (${esc(r.time)})<br><a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a></div>`).join('');
+}
+function doList() {
+  run('getBookings', [$('pass').value, $('aDoc').value, $('vDate').value], showList);
+}
+function doClose() {
+  if (!$('vDate').value || !confirm('এই দিন বন্ধ করবেন?')) return;
+  run('closeDay', [$('pass').value, $('aDoc').value, $('vDate').value], rows => {
+    showList(rows);
+    alert('দিনটি বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।');
+    load();
+  });
+}
+load();
+function loadNotices() {
+  run('getNotices', [], list => {
+    $('notice').classList.toggle('hide', !list.length);
+    $('notice').innerHTML = list.map(c => {
+      const d = data.doctors.find(x => x.id === c.doc);
+      return `<p>📢 <b>${d ? 'ডাঃ ' + esc(d.name) : ''}</b><br>${nice(c.from)} থেকে ${nice(c.to)} পর্যন্ত চেম্বার বন্ধ।<br>${esc(c.text)}</p>`;
+    }).join('');
+  });
+}
+function doLock() {
+  run('lockSerials', [$('pass').value, $('aDoc').value, $('vDate').value, $('lNums').value, $('lName').value, $('lPhone').value],
+    r => { showList(r); load(); loadNotices(); alert('লক হয়েছে'); });
+}
+function doUnlock() {
+  run('unlockSerials', [$('pass').value, $('aDoc').value, $('vDate').value, $('lNums').value],
+    r => { showList(r); load(); alert('লক খোলা হয়েছে'); });
+}
+function doRange() {
+  if (!confirm('এই দিনগুলো বন্ধ করবেন?')) return;
+  run('closeRange', [$('pass').value, $('aDoc').value, $('cFrom').value, $('cTo').value, $('cText').value],
+    r => { showList(r); load(); loadNotices(); alert('বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।'); });
+}
+function doOpen() {
+  run('openRange', [$('pass').value, $('aDoc').value], () => { load(); loadNotices(); alert('বন্ধ বাতিল হয়েছে'); });
+}
+function doPass() {
+  run('changePassword', [$('pass').value, $('newPass').value], () => {
+    $('pass').value = $('newPass').value;
+    $('newPass').value = '';
+    alert('পাসওয়ার্ড বদলেছে');
+  });
+}
+setTimeout(loadNotices, 1500);
+function showSerials() {
+  const d = data.days.find(x => x.doc === $('doc').value && x.date === $('day').value);
+  $('serial').innerHTML = '<option value="">নাম্বার বেছে নিন</option>' +
+    (d ? d.free.map(x => `<option value="${x.serial}">${x.serial} নম্বর - ${esc(x.time)}</option>`).join('') : '');
+}
+$('day').onchange = showSerials;
+</script>
+<script>
+(function () {
+  const adminCard = $('admin').parentNode;
+  if (location.pathname.indexOf('admin') !== -1) {
+    document.title = 'Admin - BALAJI HOMOEO PANDORA';
+    $('doc').closest('.card').style.display = 'none';
+    adminCard.querySelector('button').style.display = 'none';
+    $('admin').classList.remove('hide');
+  } else {
+    adminCard.style.display = 'none';
+  }
+})();
+</script>
+</body>
+</html>
