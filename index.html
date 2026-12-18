@@ -72,7 +72,7 @@
 const $ = id => document.getElementById(id);
 let data = { doctors: [], days: [] };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const nice = d => new Date(d + 'T00:00:00').toLocaleDateString('bn-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+const nice = d => new Date(d + 'T00:00:00').toLocaleDateString(localStorage.lang === 'en' ? 'en-IN' : 'bn-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 const API = 'https://script.google.com/macros/s/AKfycbxcEn2CP_GQJJl8pzZ9M-0CHVTOn5TJEBGXFBwIoK7sJyoPWsbOiENPS5zoAVzBZsuu/exec';
 const run = (fn, args, ok, done) => fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn, args }) })
   .then(r => r.json())
@@ -185,6 +185,48 @@ $('day').onchange = showSerials;
   } else {
     adminCard.style.display = 'none';
   }
+})();
+</script>
+<script>
+(function () {
+  const en = localStorage.lang === 'en';
+  const btn = document.createElement('button');
+  btn.textContent = en ? 'বাংলা' : 'English';
+  btn.style.cssText = 'width:auto;padding:6px 14px;background:#fff;color:#1f6f54';
+  btn.onclick = () => { localStorage.lang = en ? 'bn' : 'en'; location.reload(); };
+  document.querySelector('header').appendChild(btn);
+  if (!en) return;
+
+  const list = `নাম লেখান=Book a Serial|রোগীর নাম=Patient name|ফোন নাম্বার=Phone number|নাম লিখুন=Book Now|অ্যাডমিন=Admin|পাসওয়ার্ড পরিবর্তন=Change password|নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)=New password (min 6 characters)|পাসওয়ার্ড বদলান=Change password|পাসওয়ার্ড বদলেছে=Password changed|নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন=New password must be at least 6 characters|পাসওয়ার্ড=Password|সল্ট যোগ করুন=Add slots|চেম্বার শুরুর সময়=Chamber start time|মোট কত জন (যেমন 20)=Total patients (e.g. 20)|রোগীর তালিকা=Patient list|তালিকা দেখুন=Show list|এই দিন চেম্বার বন্ধ=Chamber closed this day|সিরিয়াল লক (উপরের তারিখে)=Lock serials (date above)|সিরিয়াল (যেমন 3,4,7)=Serials (e.g. 3,4,7)|নাম (না দিলেও চলবে)=Name (optional)|ফোন (না দিলেও চলবে)=Phone (optional)|লক করুন=Lock|লক খুলুন=Unlock|কয়েক দিন বন্ধ=Close several days|নোটিশ লিখুন=Write a notice|বন্ধ করুন=Close|বন্ধ বাতিল হয়েছে=Closure cancelled|বন্ধ বাতিল=Cancel closure|এখন কোনো দিন খোলা নেই=No days open now|(খালি =(Free |(পূর্ণ)=(Full)|নাম্বার বেছে নিন=Choose a number| নম্বর ফাঁকা নেই= is not free| নম্বর - = no. - |, আপনার নাম লেখা হয়েছে=, your booking is done|তারিখ: =Date: |আসার সময়: =Arrival time: |স্ক্রিনশট তুলে রাখুন।=Please take a screenshot.|মোট: =Total: |লক করা=Locked|ডাঃ =Dr. | পর্যন্ত চেম্বার বন্ধ।=: chamber closed.| থেকে = to |দিন ও নাম্বার বেছে নিন=Choose a day and number|সল্ট যোগ হয়েছে=Slots added|এই দিনগুলো বন্ধ করবেন?=Close these days?|এই দিন বন্ধ করবেন?=Close this day?|দিনটি বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।=Day closed. Please call the patients listed.|বন্ধ হয়েছে। তালিকার রোগীদের ফোন করুন।=Closed. Please call the patients listed.|লক হয়েছে=Locked|লক খোলা হয়েছে=Unlocked|সংযোগে সমস্যা, আবার চেষ্টা করুন=Connection problem, try again|পাসওয়ার্ড ভুল=Wrong password|সঠিক ফোন নাম্বার দিন=Enter a valid 10-digit phone number|এই তারিখ পার হয়ে গেছে=This date has passed|এই নাম্বারটি আর ফাঁকা নেই=This number is no longer free|সব ঘর ঠিকভাবে পূরণ করুন=Fill all fields correctly|এই দিনের সল্ট আগেই দেওয়া আছে=Slots already exist for this day|তারিখ ও সিরিয়াল দিন=Enter date and serials|তারিখ ঠিকভাবে দিন=Enter correct dates|ভুল অনুরোধ=Invalid request`;
+  const pairs = list.normalize().split('|').map(p => p.split('=')).sort((a, b) => b[0].length - a[0].length);
+  const exact = { 'থেকে': 'From', 'পর্যন্ত': 'To' };
+  const times = { 'সকাল': 'Morning', 'দুপুর': 'Noon', 'বিকাল': 'Afternoon', 'সন্ধ্যা': 'Evening', 'রাত': 'Night' };
+
+  function tr(s) {
+    let t = String(s).normalize();
+    if (exact[t.trim()]) return exact[t.trim()];
+    pairs.forEach(([b, e]) => t = t.split(b).join(e));
+    Object.keys(times).forEach(k => t = t.replace(new RegExp(k.normalize() + '(?= \\d)', 'g'), times[k]));
+    return t;
+  }
+  function walk() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (n.parentNode.tagName === 'SCRIPT') continue;
+      const t = tr(n.nodeValue);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+    document.querySelectorAll('input[placeholder]').forEach(i => {
+      const t = tr(i.placeholder);
+      if (t !== i.placeholder) i.placeholder = t;
+    });
+  }
+  const oa = window.alert.bind(window), oc = window.confirm.bind(window);
+  window.alert = m => oa(m === 'নাম লিখুন' ? 'Please enter a name' : tr(m));
+  window.confirm = m => oc(tr(m));
+  new MutationObserver(walk).observe(document.body, { childList: true, subtree: true, characterData: true });
+  walk();
 })();
 </script>
 </body>
