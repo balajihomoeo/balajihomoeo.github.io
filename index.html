@@ -174,5 +174,18 @@ function showSerials() {
 }
 $('day').onchange = showSerials;
 </script>
+<script>
+(function () {
+  const adminCard = $('admin').parentNode;
+  if (location.pathname.indexOf('admin') !== -1) {
+    document.title = 'Admin - BALAJI HOMOEO PANDORA';
+    $('doc').closest('.card').style.display = 'none';
+    adminCard.querySelector('button').style.display = 'none';
+    $('admin').classList.remove('hide');
+  } else {
+    adminCard.style.display = 'none';
+  }
+})();
+</script>
 </body>
 </html>
